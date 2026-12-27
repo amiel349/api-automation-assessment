@@ -17,7 +17,7 @@ A request travels `test -> Dream -> domain -> BaseApi -> API`. Keep each part in
 ## Rules
 
 1. Send requests only through a `Dream` client.
-2. Write plain `assert` statements in the test. Check `response.status_code` first, then parse the body with a model. For a refused request, also check `response.json()["message"]`. In a fixture, call `response.raise_for_status()`.
+2. Write plain `assert` statements in the test, each with a short message that shows the actual value: `assert response.status_code == HTTPStatus.OK, f"status is {response.status_code}"`. Never put a token, a password or a whole body in a message. Check `response.status_code` first, then parse the body with a model. For a refused request, also check `response.json()["message"]`. In a fixture, call `response.raise_for_status()`.
 3. Each test must pass alone and in any order.
 4. Take the user and the product from `current_user` and `selected_product`.
 5. Use `get_dream` for anonymous requests and `logged_in_dream` for authenticated ones. In one test they are the same object, so a test without a token must not use `logged_in_dream` or `current_user`.
@@ -54,7 +54,7 @@ class TestCarts:
     ) -> None:
         response = logged_in_dream.carts.add(current_user.id, selected_product.id, quantity=2)
 
-        assert response.status_code == HTTPStatus.CREATED
+        assert response.status_code == HTTPStatus.CREATED, f"status is {response.status_code}"
         cart = Cart.model_validate(response.json())
         assert cart.user_id == current_user.id
         assert cart.products[0].id == selected_product.id

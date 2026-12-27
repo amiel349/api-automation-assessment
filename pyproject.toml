@@ -17,8 +17,6 @@ pythonpath = ["."]
 # Short tracebacks do not print function arguments, so credentials stay out of the output.
 addopts = "-ra --strict-markers --tb=short"
 log_level = "INFO"
-# Lets conftest.py log every assertion that passed.
-enable_assertion_pass_hook = true
 markers = [
     "smoke: the main purchase flow",
     "negative: the API must refuse or return nothing",

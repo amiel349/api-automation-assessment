@@ -90,19 +90,11 @@
 
 ## 12. Assertions live only in the tests
 
-**Decision.** Tests use plain `assert`. `utils/`, `clients/` and `fixtures/` contain none. A fixture calls `raise_for_status()`, so a broken setup is an error and not a test failure.
+**Decision.** Tests use plain `assert` with a short message that shows the actual value. `utils/`, `clients/` and `fixtures/` contain none. A fixture calls `raise_for_status()`, so a broken setup is an error and not a test failure.
 
 **Why.** Reading a test shows everything it checks, without opening another file. The request log gives the URL and the body when an assert fails.
 
 **Trade-off.** The cart checks are written twice, in `test_carts.py` and in the purchase flow.
-
-## 13. Passed assertions are logged by a hook
-
-**Decision.** `pytest_assertion_pass` in `conftest.py` logs each assertion that passed, with its line and real values.
-
-**Why.** The tests keep plain `assert`, with no log line next to each one, and a new assertion is logged automatically. When a test fails, the log shows what was already correct.
-
-**Trade-off.** The values are not redacted, only shortened. Tokens and passwords are safe while they stay `SecretStr` or are not asserted on.
 
 # API behaviour we found
 
