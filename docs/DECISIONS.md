@@ -14,7 +14,7 @@
 
 **Why.** Positive and negative tests use the same methods. For a negative test, a 4xx is the expected result, not an exception.
 
-**Trade-off.** Every test must check the status itself. `assert_status` keeps that to one line. Network errors and timeouts still raise.
+**Trade-off.** Every test must check the status itself. It is one plain `assert`. Network errors and timeouts still raise.
 
 ## 3. Pydantic models that ignore unknown fields
 
@@ -74,7 +74,7 @@
 
 ## 10. Expected totals come from the search data
 
-**Decision.** The product's total and discounted price in the cart are compared with values calculated from the price and discount that the search returned. The cart totals must then equal the sum of its lines. See `utils/cart_assertions.py`.
+**Decision.** The product's total and discounted price in the cart are compared with values calculated from the price and discount that the search returned. The cart totals must then equal the totals of its only product. The calculation is in `utils/prices.py`, and the assertions are in the tests.
 
 **Why.** The check compares two endpoints. Comparing the cart only with its own numbers would miss a wrong price.
 
@@ -87,6 +87,14 @@
 **Why.** Login returns the token in the body and also sets it as a cookie. With cookies kept, `/auth/me` passed even when `use_token` did nothing. Now only the `Authorization` header can authenticate a request.
 
 **Trade-off.** Login through cookies is not tested.
+
+## 12. Assertions live only in the tests
+
+**Decision.** Tests use plain `assert`. `utils/`, `clients/` and `fixtures/` contain none. A fixture calls `raise_for_status()`, so a broken setup is an error and not a test failure.
+
+**Why.** Reading a test shows everything it checks, without opening another file. The request log gives the URL and the body when an assert fails.
+
+**Trade-off.** The cart checks are written twice, in `test_carts.py` and in the purchase flow.
 
 # API behaviour we found
 

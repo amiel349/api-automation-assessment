@@ -62,8 +62,8 @@ config/               settings.py, and environments/ with one .env file per envi
 fixtures/             pytest fixtures: clients and token (api.py), user and product (data.py)
 models/               Pydantic models of the responses
 test_data/            JSON inputs for the tests
-tests/                the tests
-utils/                assertions, test data loading, product selection, redaction
+tests/                the tests and all the assertions
+utils/                test data loading, product selection, expected prices, redaction (no assertions)
 docs/                 decisions
 .claude/skills/       instructions for AI agents that work on this project
 conftest.py           registers the fixture files and the --env option
@@ -113,10 +113,9 @@ A missing setting fails with its name.
 
 ## When a test fails
 
-`assert_status` shows the method, the URL, the expected and actual status, and the response body.
-`assert_error` also compares the error message.
-`assert_cart_contains` names the cart field that is wrong, with the expected and actual values.
-pytest adds the log of every request and response in that test.
+Every check is a plain `assert` in the test, so pytest shows the line that failed with the actual and expected values.
+Below it, pytest prints the log of every request in that test: method, URL, body, status and response body.
+If the setup fails, for example the shared login, the test is reported as an error and not as a failure.
 
 Passwords, tokens, and bank, crypto, SSN and EIN fields are shown as `***`. Long bodies are shortened.
 The hidden field names are in `SENSITIVE_KEYS` in `utils/redaction.py`.

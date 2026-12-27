@@ -11,13 +11,13 @@ A request travels `test -> Dream -> domain -> BaseApi -> API`. Keep each part in
 - `models/`: response shapes. Models inherit `ApiModel`, with snake_case names for the API's camelCase.
 - `fixtures/`: setup and cleanup. A new fixture file must be added to `conftest.py`.
 - `test_data/`: JSON inputs, read with `load_test_data("<file>.json")`.
-- `utils/`: shared assertions and helpers.
-- `tests/`: the scenario and its checks.
+- `utils/`: data loading, calculations and redaction. No assertions.
+- `tests/`: the scenario and all its assertions.
 
 ## Rules
 
 1. Send requests only through a `Dream` client.
-2. Check the status first with `assert_status`, or `assert_error` for a refused request. Then parse the body with a model. Check cart contents and totals with `assert_cart_contains`.
+2. Write plain `assert` statements in the test. Check `response.status_code` first, then parse the body with a model. For a refused request, also check `response.json()["message"]`. In a fixture, call `response.raise_for_status()`.
 3. Each test must pass alone and in any order.
 4. Take the user and the product from `current_user` and `selected_product`.
 5. Use `get_dream` for anonymous requests and `logged_in_dream` for authenticated ones. In one test they are the same object, so a test without a token must not use `logged_in_dream` or `current_user`.
@@ -46,8 +46,6 @@ from clients.dream import Dream
 from models.auth import User
 from models.carts import Cart
 from models.products import Product
-from utils.assertions import assert_status
-from utils.cart_assertions import assert_cart_contains
 
 
 def test_add_product_to_cart(
@@ -55,14 +53,16 @@ def test_add_product_to_cart(
 ) -> None:
     response = logged_in_dream.carts.add(current_user.id, selected_product.id, quantity=2)
 
-    assert_status(response, HTTPStatus.CREATED)
+    assert response.status_code == HTTPStatus.CREATED
     cart = Cart.model_validate(response.json())
     assert cart.user_id == current_user.id
-    assert_cart_contains(cart, selected_product, quantity=2)
+    assert cart.products[0].id == selected_product.id
+    assert cart.products[0].quantity == 2
 ```
 
 ## Do not
 
+- Put an `assert` or an assertion helper outside `tests/`.
 - Call `requests` or write a URL in a test.
 - Write a path inside a domain method. Paths are class members.
 - Hardcode the id of a real user or product.

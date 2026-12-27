@@ -1,12 +1,10 @@
 from collections.abc import Iterator
-from http import HTTPStatus
 
 import pytest
 
 from clients.dream import Dream
 from config.settings import Settings, load_settings
 from models.auth import LoginResponse
-from utils.assertions import assert_status
 
 
 @pytest.fixture(scope="session")
@@ -27,7 +25,7 @@ def access_token(settings: Settings) -> Iterator[str]:
     """Logs in once per run; the token is only read after that."""
     dream = Dream(settings)
     response = dream.auth.login(settings.username, settings.password)
-    assert_status(response, HTTPStatus.OK)
+    response.raise_for_status()
     yield LoginResponse.model_validate(response.json()).access_token.get_secret_value()
     dream.close()
 
