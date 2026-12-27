@@ -109,11 +109,14 @@ Other personal fields, such as email, are not hidden.
 
 ## How to extend
 
-**Add an endpoint.** Add a method to the domain class in `clients/`. It returns `requests.Response`:
+**Add an endpoint.** Add the path as a class member of the domain in `clients/`, and a method that uses it and returns `requests.Response`:
 
 ```python
+BY_ID = "/products/{product_id}"
+
+
 def get_by_id(self, product_id: int) -> requests.Response:
-    return self.get(f"/products/{product_id}")
+    return self.get(self.BY_ID.format(product_id=product_id))
 ```
 
 If the response has a new shape, add a model in `models/`.

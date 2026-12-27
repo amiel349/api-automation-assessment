@@ -30,7 +30,7 @@ Read "API behaviour we found" in `docs/DECISIONS.md` before you choose an expect
 ## Add an endpoint and a test
 
 1. Call the endpoint once and look at the real status and body.
-2. Add a method to the domain class in `clients/`. For a new domain, inherit `BaseApi` and add the class to `Dream.__init__`.
+2. Add the path as a class member of the domain in `clients/`, and a method that uses it. For a new domain, inherit `BaseApi` and add the class to `Dream.__init__`.
 3. Add a model in `models/` if the response has a new shape. Include only the fields you check.
 4. If the response has a new sensitive field, add its name in lowercase to `SENSITIVE_KEYS` in `utils/redaction.py`.
 5. Put inputs in `test_data/` if they are shared or used to parametrize.
@@ -64,6 +64,7 @@ def test_add_product_to_cart(
 ## Do not
 
 - Call `requests` or write a URL in a test.
+- Write a path inside a domain method. Paths are class members.
 - Hardcode the id of a real user or product.
 - Put credentials or tokens in code, test data or `config/environments/`. Do not read or print `.env`.
 - Use `try`/`except` in a test. Cleanup belongs in a fixture, after `yield`.
