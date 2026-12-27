@@ -67,7 +67,7 @@ tests/                one test class per file, with all the assertions
 utils/                test data loading, product selection, expected prices, redaction (no assertions)
 docs/                 decisions
 .claude/skills/       instructions for AI agents that work on this project
-conftest.py           registers the fixture files and the --env option
+conftest.py           registers the fixture files and the --env option, logs passed assertions
 pyproject.toml        dependencies, and pytest, ruff and mypy settings
 ```
 
@@ -116,6 +116,15 @@ A missing setting fails with its name.
 
 Every check is a plain `assert` in the test, so pytest shows the line that failed with the actual and expected values.
 Below it, pytest prints the log of every request in that test: method, URL, body, status and response body.
+The log also has every assertion that passed before the failure, with its real values.
+To see the log of passing tests too, add `--log-cli-level=INFO`:
+
+```sh
+uv run pytest --env=qa -m smoke --log-cli-level=INFO
+```
+
+If the assertion lines are missing after an update, delete `tests/__pycache__` and run again.
+
 If the setup fails, for example the shared login, the test is reported as an error and not as a failure.
 
 Passwords, tokens, and bank, crypto, SSN and EIN fields are shown as `***`. Long bodies are shortened.

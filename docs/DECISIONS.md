@@ -96,6 +96,14 @@
 
 **Trade-off.** The cart checks are written twice, in `test_carts.py` and in the purchase flow.
 
+## 13. Passed assertions are logged by a hook
+
+**Decision.** `pytest_assertion_pass` in `conftest.py` logs each assertion that passed, with its line and real values.
+
+**Why.** The tests keep plain `assert`, with no log line next to each one, and a new assertion is logged automatically. When a test fails, the log shows what was already correct.
+
+**Trade-off.** The values are not redacted, only shortened. Tokens and passwords are safe while they stay `SecretStr` or are not asserted on.
+
 # API behaviour we found
 
 This is what the API does today. We do not claim that all of it is correct.
