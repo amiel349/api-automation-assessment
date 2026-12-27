@@ -34,7 +34,7 @@ Read "API behaviour we found" in `docs/DECISIONS.md` before you choose an expect
 3. Add a model in `models/` if the response has a new shape. Include only the fields you check.
 4. If the response has a new sensitive field, add its name in lowercase to `SENSITIVE_KEYS` in `utils/redaction.py`.
 5. Put inputs in `test_data/` if they are shared or used to parametrize.
-6. Write the test in the file of its domain, `tests/test_<domain>.py`.
+6. Write the test inside the class of its domain file: `Test<Domain>` in `tests/test_<domain>.py`. One class per file, and no shared state on `self`.
 7. Run the commands below.
 
 ## Example
@@ -48,16 +48,17 @@ from models.carts import Cart
 from models.products import Product
 
 
-def test_add_product_to_cart(
-    logged_in_dream: Dream, current_user: User, selected_product: Product
-) -> None:
-    response = logged_in_dream.carts.add(current_user.id, selected_product.id, quantity=2)
+class TestCarts:
+    def test_add_product_to_cart(
+        self, logged_in_dream: Dream, current_user: User, selected_product: Product
+    ) -> None:
+        response = logged_in_dream.carts.add(current_user.id, selected_product.id, quantity=2)
 
-    assert response.status_code == HTTPStatus.CREATED
-    cart = Cart.model_validate(response.json())
-    assert cart.user_id == current_user.id
-    assert cart.products[0].id == selected_product.id
-    assert cart.products[0].quantity == 2
+        assert response.status_code == HTTPStatus.CREATED
+        cart = Cart.model_validate(response.json())
+        assert cart.user_id == current_user.id
+        assert cart.products[0].id == selected_product.id
+        assert cart.products[0].quantity == 2
 ```
 
 ## Do not

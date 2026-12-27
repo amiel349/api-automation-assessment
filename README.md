@@ -41,7 +41,8 @@ Run only some of the tests:
 uv run pytest --env=qa -m smoke       # the main purchase flow
 uv run pytest --env=qa -m negative    # cases the API must refuse or answer with nothing
 uv run pytest --env=qa tests/test_carts.py   # one file
-uv run pytest --env=qa tests/test_carts.py::test_add_product_to_cart   # one test
+uv run pytest --env=qa tests/test_carts.py::TestCarts   # one class
+uv run pytest --env=qa tests/test_carts.py::TestCarts::test_add_product_to_cart   # one test
 ```
 
 In an activated venv (`source .venv/bin/activate`), `pytest --env=qa` and `ENV=qa pytest` work too.
@@ -62,7 +63,7 @@ config/               settings.py, and environments/ with one .env file per envi
 fixtures/             pytest fixtures: clients and token (api.py), user and product (data.py)
 models/               Pydantic models of the responses
 test_data/            JSON inputs for the tests
-tests/                the tests and all the assertions
+tests/                one test class per file, with all the assertions
 utils/                test data loading, product selection, expected prices, redaction (no assertions)
 docs/                 decisions
 .claude/skills/       instructions for AI agents that work on this project
