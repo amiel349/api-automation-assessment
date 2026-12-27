@@ -1,0 +1,34 @@
+[project]
+name = "api-automation-assessment"
+version = "0.1.0"
+description = "API automation framework for DummyJSON"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2", "pytest>=8", "python-dotenv>=1", "requests>=2.32"]
+
+[dependency-groups]
+dev = ["mypy", "ruff", "types-requests"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Short tracebacks do not print function arguments, so credentials stay out of the output.
+addopts = "-ra --strict-markers --tb=short"
+log_level = "INFO"
+markers = [
+    "smoke: the main purchase flow",
+    "negative: the API must refuse or return nothing",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "PT"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = [".venv"]

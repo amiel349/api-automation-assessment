@@ -1,0 +1,80 @@
+---
+name: api-tests
+description: How to write API tests and extend the framework in this project. Use when adding or changing tests, API domains or endpoints, models, fixtures or test data.
+---
+
+# API tests
+
+A request travels `test -> Dream -> domain -> BaseApi -> API`. Keep each part in its place:
+
+- `clients/`: paths and parameters. Methods return `requests.Response` and never check it.
+- `models/`: response shapes. Models inherit `ApiModel`, with snake_case names for the API's camelCase.
+- `fixtures/`: setup and cleanup. A new fixture file must be added to `conftest.py`.
+- `test_data/`: JSON inputs, read with `load_test_data("<file>.json")`.
+- `utils/`: shared assertions and helpers.
+- `tests/`: the scenario and its checks.
+
+## Rules
+
+1. Send requests only through a `Dream` client.
+2. Check the status first with `assert_status`, or `assert_error` for a refused request. Then parse the body with a model. Check cart contents and totals with `assert_cart_contains`.
+3. Each test must pass alone and in any order.
+4. Take the user and the product from `current_user` and `selected_product`.
+5. Use `get_dream` for anonymous requests and `logged_in_dream` for authenticated ones. In one test they are the same object, so a test without a token must not use `logged_in_dream` or `current_user`.
+6. Mark only with the markers in `pyproject.toml`: `smoke` and `negative`.
+7. Add type hints everywhere. mypy runs in strict mode.
+8. Keep the code simple enough to explain in one minute.
+
+Read "API behaviour we found" in `docs/DECISIONS.md` before you choose an expected status.
+
+## Add an endpoint and a test
+
+1. Call the endpoint once and look at the real status and body.
+2. Add a method to the domain class in `clients/`. For a new domain, inherit `BaseApi` and add the class to `Dream.__init__`.
+3. Add a model in `models/` if the response has a new shape. Include only the fields you check.
+4. If the response has a new sensitive field, add its name in lowercase to `SENSITIVE_KEYS` in `utils/redaction.py`.
+5. Put inputs in `test_data/` if they are shared or used to parametrize.
+6. Write the test in the file of its domain, `tests/test_<domain>.py`.
+7. Run the commands below.
+
+## Example
+
+```python
+from http import HTTPStatus
+
+from clients.dream import Dream
+from models.auth import User
+from models.carts import Cart
+from models.products import Product
+from utils.assertions import assert_status
+from utils.cart_assertions import assert_cart_contains
+
+
+def test_add_product_to_cart(
+    logged_in_dream: Dream, current_user: User, selected_product: Product
+) -> None:
+    response = logged_in_dream.carts.add(current_user.id, selected_product.id, quantity=2)
+
+    assert_status(response, HTTPStatus.CREATED)
+    cart = Cart.model_validate(response.json())
+    assert cart.user_id == current_user.id
+    assert_cart_contains(cart, selected_product, quantity=2)
+```
+
+## Do not
+
+- Call `requests` or write a URL in a test.
+- Hardcode the id of a real user or product.
+- Put credentials or tokens in code, test data or `config/environments/`. Do not read or print `.env`.
+- Use `try`/`except` in a test. Cleanup belongs in a fixture, after `yield`.
+- Log or print a body without `redact` or `readable_body`.
+- Add retries or `sleep` to make a test pass.
+
+## Before you finish
+
+```sh
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
+```

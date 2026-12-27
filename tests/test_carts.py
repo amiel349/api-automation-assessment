@@ -1,0 +1,70 @@
+from http import HTTPStatus
+from typing import Any
+
+import pytest
+
+from clients.dream import Dream
+from models.auth import User
+from models.carts import Cart
+from models.products import Product
+from utils.assertions import assert_error, assert_status
+from utils.cart_assertions import assert_cart_contains
+from utils.data_loader import load_test_data
+
+INVALID_CARTS = load_test_data("invalid_carts.json")
+QUANTITY = 2
+
+
+def case_name(case: dict[str, Any]) -> str:
+    return str(case["name"])
+
+
+def test_add_product_to_cart(
+    logged_in_dream: Dream, current_user: User, selected_product: Product
+) -> None:
+    response = logged_in_dream.carts.add(current_user.id, selected_product.id, QUANTITY)
+
+    assert_status(response, HTTPStatus.CREATED)
+    cart = Cart.model_validate(response.json())
+    assert cart.user_id == current_user.id
+    assert_cart_contains(cart, selected_product, QUANTITY)
+
+
+@pytest.mark.negative
+@pytest.mark.parametrize("case", INVALID_CARTS["invalid_users"], ids=case_name)
+def test_add_cart_with_invalid_user_is_refused(
+    logged_in_dream: Dream, selected_product: Product, case: dict[str, Any]
+) -> None:
+    # The product is valid, so only the user can be the reason for the error.
+    products = [{"id": selected_product.id, "quantity": QUANTITY}]
+
+    response = logged_in_dream.carts.add_payload({**case["user"], "products": products})
+
+    assert_error(response, HTTPStatus(case["status"]), case["message"])
+
+
+@pytest.mark.negative
+@pytest.mark.parametrize("case", INVALID_CARTS["invalid_products"], ids=case_name)
+def test_add_cart_without_products_is_refused(
+    logged_in_dream: Dream, current_user: User, case: dict[str, Any]
+) -> None:
+    # The user is valid, so only the products can be the reason for the error.
+    response = logged_in_dream.carts.add_payload({"userId": current_user.id, **case["products"]})
+
+    assert_error(response, HTTPStatus(case["status"]), case["message"])
+
+
+@pytest.mark.negative
+def test_add_unknown_product_creates_empty_cart(logged_in_dream: Dream, current_user: User) -> None:
+    unknown_product_id = INVALID_CARTS["unknown_product_id"]
+
+    response = logged_in_dream.carts.add(current_user.id, unknown_product_id, QUANTITY)
+
+    # Surprising: an error would be expected, but today the API ignores the unknown product.
+    assert_status(response, HTTPStatus.CREATED)
+    cart = Cart.model_validate(response.json())
+    assert cart.products == []
+    assert cart.total == 0
+    assert cart.discounted_total == 0
+    assert cart.total_products == 0
+    assert cart.total_quantity == 0

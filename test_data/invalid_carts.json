@@ -1,0 +1,31 @@
+{
+  "invalid_users": [
+    {
+      "name": "missing user id",
+      "user": {},
+      "status": 400,
+      "message": "User id is required"
+    },
+    {
+      "name": "unknown user id",
+      "user": { "userId": 999999 },
+      "status": 404,
+      "message": "User with id '999999' not found"
+    }
+  ],
+  "invalid_products": [
+    {
+      "name": "missing products",
+      "products": {},
+      "status": 400,
+      "message": "products can not be empty"
+    },
+    {
+      "name": "empty products list",
+      "products": { "products": [] },
+      "status": 400,
+      "message": "products can not be empty"
+    }
+  ],
+  "unknown_product_id": 999999
+}

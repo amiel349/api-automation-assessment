@@ -1,0 +1,26 @@
+[
+  {
+    "case": "unknown_username",
+    "username": "no_such_user",
+    "password": "wrong-password",
+    "message": "Invalid credentials"
+  },
+  {
+    "case": "empty_username",
+    "username": "",
+    "password": "wrong-password",
+    "message": "Username and password required"
+  },
+  {
+    "case": "empty_password",
+    "username": "no_such_user",
+    "password": "",
+    "message": "Username and password required"
+  },
+  {
+    "case": "empty_username_and_password",
+    "username": "",
+    "password": "",
+    "message": "Username and password required"
+  }
+]
