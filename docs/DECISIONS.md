@@ -42,11 +42,11 @@
 
 ## 6. Settings in layers, secrets outside git
 
-**Decision.** Environment file, then `.env`, then real environment variables. The later one wins. Credentials have no default.
+**Decision.** Environment file, then `.env`, then real environment variables. The later one wins. Credentials have no default. The environment is chosen with `--env`, then the `ENV` variable, then `local`.
 
-**Why.** URLs are safe to commit and credentials are not. CI can set real variables without a file. An unknown `ENV` or a missing setting stops the run with a clear message.
+**Why.** URLs are safe to commit and credentials are not. CI can set real variables without a file. `ENV` is easy to set in CI, and `--env` is listed in `pytest --help` and works the same in every shell. An unknown environment or a missing setting stops the run with a clear message.
 
-**Trade-off.** There are three places to look for a value. A `BASE_URL` in `.env` would override every environment. The three environment URLs are the same today, as the brief defines, so choosing another environment does not test another server yet.
+**Trade-off.** There are two ways to choose the environment, and three places to look for a value. A `BASE_URL` in `.env` would override every environment. The three environment URLs are the same today, as the brief defines, so choosing another environment does not test another server yet.
 
 ## 7. Redaction and short tracebacks
 
@@ -100,6 +100,7 @@ This is what the API does today. We do not claim that all of it is correct.
 | `/carts/add` is simulated. The new cart is not saved, and a GET with its id gives 404 | No follow-up GET and no cleanup |
 | `/carts/add` rounds discounted totals to whole numbers, for each product and for the cart | The discounted price may differ by up to 0.5 from the exact value |
 | `/auth/me` returns sensitive fields, such as the password and bank data | Bodies are redacted |
+| Too many requests in a short time give 429 | Do not run several suites at the same time |
 | `/carts/add` works without a token | The cart tests do not prove that login is required. In a real product I would report this |
 
 # What I would add next
@@ -108,5 +109,5 @@ None of this exists yet.
 
 - **CI:** run the checks and the tests on every pull request, with credentials from the CI secrets.
 - **Reports:** a JUnit or HTML report, saved for each run.
-- **Parallel runs:** `pytest-xdist`. Tests are independent, but each worker would log in once.
+- **Parallel runs:** `pytest-xdist`. Tests are independent, but each worker would log in once. The API limits requests (429), so use few workers.
 - **Contract checks:** compare responses with an agreed schema, to notice new and changed fields.

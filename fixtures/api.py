@@ -10,8 +10,8 @@ from utils.assertions import assert_status
 
 
 @pytest.fixture(scope="session")
-def settings() -> Settings:
-    return load_settings()
+def settings(request: pytest.FixtureRequest) -> Settings:
+    return load_settings(request.config.getoption("--env"))
 
 
 @pytest.fixture

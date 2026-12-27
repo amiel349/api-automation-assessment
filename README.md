@@ -21,15 +21,30 @@ Git ignores `.env`. Do not commit it.
 ## Run
 
 ```sh
-ENV=qa uv run pytest                # all tests on qa
-ENV=qa uv run pytest -m smoke       # the main purchase flow
-ENV=qa uv run pytest -m negative    # cases the API must refuse or answer with nothing
-ENV=qa uv run pytest tests/test_carts.py   # one file
-ENV=qa uv run pytest tests/test_carts.py::test_add_product_to_cart   # one test
+uv run pytest                # local, the default
+uv run pytest --env=local
+uv run pytest --env=qa
+uv run pytest --env=stage
 ```
 
-In an activated venv (`source .venv/bin/activate`), `ENV=qa pytest` works too.
-Without `ENV`, the tests run on `local`.
+The `ENV` variable does the same, which is useful in CI:
+
+```sh
+ENV=qa uv run pytest
+```
+
+If both are given, `--env` wins. The first lines of the output show the environment in use.
+
+Run only some of the tests:
+
+```sh
+uv run pytest --env=qa -m smoke       # the main purchase flow
+uv run pytest --env=qa -m negative    # cases the API must refuse or answer with nothing
+uv run pytest --env=qa tests/test_carts.py   # one file
+uv run pytest --env=qa tests/test_carts.py::test_add_product_to_cart   # one test
+```
+
+In an activated venv (`source .venv/bin/activate`), `pytest --env=qa` and `ENV=qa pytest` work too.
 
 Code checks:
 
@@ -51,7 +66,7 @@ tests/                the tests
 utils/                assertions, test data loading, product selection, redaction
 docs/                 decisions
 .claude/skills/       instructions for AI agents that work on this project
-conftest.py           registers the fixture files
+conftest.py           registers the fixture files and the --env option
 pyproject.toml        dependencies, and pytest, ruff and mypy settings
 ```
 
@@ -83,13 +98,13 @@ A test that needs a client without a token must not use `logged_in_dream` or `cu
 
 ## Environments
 
-`ENV` chooses a file in `config/environments/`: `local` (default), `qa` or `stage`.
+`--env`, or the `ENV` variable, chooses a file in `config/environments/`: `local` (default), `qa` or `stage`.
 An unknown name fails with the list of available ones.
 All three point to the same URL today.
 
 If a setting is in more than one place, the later one wins:
 
-1. `config/environments/<ENV>.env`
+1. `config/environments/<environment>.env`
 2. `.env`
 3. real environment variables
 
@@ -127,4 +142,4 @@ If the response has a new shape, add a model in `models/`.
 self.users = UsersApi(*connection)
 ```
 
-**Add an environment.** Create `config/environments/<name>.env` with `BASE_URL` and `TIMEOUT_SECONDS`, then run with `ENV=<name>`. No code change is needed.
+**Add an environment.** Create `config/environments/<name>.env` with `BASE_URL` and `TIMEOUT_SECONDS`, then run with `--env=<name>`. No code change is needed.

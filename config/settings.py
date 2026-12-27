@@ -1,4 +1,4 @@
-"""Loads the settings of the environment chosen with the ENV variable."""
+"""Loads the settings of one environment. conftest.py decides which one."""
 
 import os
 from dataclasses import dataclass, field
@@ -20,13 +20,12 @@ class Settings:
     password: str = field(repr=False)
 
 
-def load_settings() -> Settings:
+def load_settings(environment: str) -> Settings:
     """Later sources win: environment file, then .env, then real environment variables."""
-    environment = os.environ.get("ENV", DEFAULT_ENVIRONMENT)
     environment_file = ENVIRONMENTS_DIR / f"{environment}.env"
     if not environment_file.is_file():
         available = sorted(file.stem for file in ENVIRONMENTS_DIR.glob("*.env"))
-        raise ValueError(f"Unknown ENV '{environment}'. Available: {', '.join(available)}")
+        raise ValueError(f"Unknown environment '{environment}'. Available: {', '.join(available)}")
 
     values = {
         **dotenv_values(environment_file),
